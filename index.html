@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自然旅プランナー</title>
+<meta name="claude:search" content="自然を感じる国内旅行のプランを提案するホームページ。季節・自然のタイプ・地域・日数・歩く量を選ぶと、屋久島や知床、上高地などから合う行き先と日ごとの旅程を提案します。上高地・大正池の写真に散歩する人のイラストを重ねたトップ画面と青を基調にした配色、季節ごとに色分けしたベストシーズンのカレンダーと、森の小道を散歩する人のイラスト付き。旅行プランナー、旅行ガイドサイト。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#081a2e);
+--ink:light-dark(#0f2238,#e6eef8);
+--soft:light-dark(#4a5d73,#a8bbd2);
+--deep:light-dark(#1565b8,#0b2847);
+--onDeep:#f1f6fc;
+--panel:light-dark(#e4f3ff,#10294a);
+--line:light-dark(#d2e1f0,#23405f);
+--acc:light-dark(#e8a317,#f2bd3e);
+--sky1:light-dark(#9fd3ea,#0a1630);
+--sky2:light-dark(#f4f0d8,#23335a);
+--sun:light-dark(#ffd76a,#f4f1e3);
+--m1:light-dark(#a9c7c4,#2b3e5a);
+--m2:light-dark(#6f9f8e,#1e3346);
+--m3:light-dark(#1f6fb8,#4d9be0);
+--m4:light-dark(#184a39,#0d2220);
+--snow:light-dark(#ffffff,#c9d3e4);
+--water1:light-dark(#7cc0d8,#1a2b4c);
+--water2:light-dark(#3f8fae,#0e1a33);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5.4vw,52px);font-weight:900}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:900}
+h3{font-size:22px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+
+/* nav */
+header{position:sticky;top:0;z-index:10;background:var(--deep);color:var(--onDeep)}
+header .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+.logo{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12)}
+
+/* hero */
+.hero{position:relative;background:var(--deep);color:var(--onDeep)}
+.hero{min-height:clamp(320px,46vw,540px);background:#0b2847 url(img/hero.jpg) center 60%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,48,.72) 0%,rgba(6,24,48,.25) 55%,rgba(6,24,48,0) 100%)}
+.hero .copy{position:absolute;left:0;right:0;top:0;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+.hero .copy div{max-width:1240px;margin:0 auto}
+.hwalk{position:absolute;z-index:1;right:max(5vw,16px);bottom:6px;width:clamp(150px,24vw,300px);height:auto}
+.hero h1{color:#fff;max-width:14em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero p{margin-top:12px;font-size:clamp(16px,1.8vw,19px);max-width:30em;color:#eaf2fb;font-weight:500;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+
+/* planner */
+.planner{background:var(--deep);color:var(--onDeep);padding-top:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 28px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;margin-bottom:8px;font-size:15px;color:#d3e4f6}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgba(255,255,255,.35);font-size:15px;cursor:pointer;user-select:none}
+.chips input:checked+span{background:var(--acc);border-color:var(--acc);color:#1d1600;font-weight:700}
+.chips input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.hint{margin-top:22px;font-size:14px;color:#bcd2ea}
+
+/* results */
+.results{background:var(--bg)}
+.rhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:24px}
+.rhead p{color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.card{background:var(--panel);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:170px;display:block;width:100%;object-fit:cover}
+.card .body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.meta span{background:var(--bg);border-radius:12px;padding:3px 10px;color:var(--soft)}
+.meta .match{background:var(--deep);color:var(--onDeep);font-weight:700}
+.meta .t-season{background:#ffd23f;color:#3a2a00}
+.meta .t-mtn{background:#2fa56a;color:#fff}
+.meta .t-forest{background:#1f8a4c;color:#fff}
+.meta .t-sea{background:#19b6d8;color:#062b36}
+.meta .t-water{background:#7cd3f5;color:#06263a}
+.meta .t-flower{background:#ff8fc0;color:#4a0b28}
+.meta .t-onsen{background:#ff9a4d;color:#3d1700}
+.rank{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--acc);font-size:15px}
+.pref{color:var(--soft);font-size:14px;margin-top:2px}
+.why{font-weight:500}
+ol.days{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ol.days li{display:grid;grid-template-columns:4.2em 1fr;gap:10px;font-size:15px;line-height:1.6}
+ol.days b{background:var(--deep);color:var(--onDeep);border-radius:8px;text-align:center;font-size:13px;padding:3px 0;align-self:start}
+.access{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.warn{font-size:14px;color:light-dark(#8a4b00,#f2bd3e);font-weight:700}
+.others{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.others button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.others button:hover,.others button:focus-visible{border-color:var(--deep);outline:none}
+
+/* calendar */
+.cal{background:var(--panel)}
+.cal p.lead{color:var(--soft);margin:10px 0 24px;max-width:42em}
+.grid{min-width:620px}
+.row{display:grid;grid-template-columns:9em repeat(12,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:3px}
+.row .n{font-size:14px;font-weight:500;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row i{height:26px;border-radius:5px;background:var(--bg)}
+.row i.on{background:var(--m3)}
+.row i.sp{background:#ff8fc0}.row i.su{background:#19b6d8}.row i.au{background:#ff9a4d}.row i.wi{background:#5b8ff0}
+.row.h span.sp{color:#d9488a}.row.h span.su{color:#0f8fb0}.row.h span.au{color:#d9681a}.row.h span.wi{color:#3f6fd6}
+.row i.now{outline:2px solid var(--acc);outline-offset:-2px}
+.row.h span{font-size:13px;text-align:center;color:var(--soft)}
+.row.h span.now{color:var(--ink);font-weight:700}
+
+/* tips */
+.walk{display:block;width:100%;height:clamp(160px,22vw,260px);border-radius:18px;margin-bottom:28px}
+.tips .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px;margin-top:24px}
+.tips h3{font-size:19px;margin-bottom:8px}
+.tips .list p{color:var(--soft);font-size:15px}
+.tips .list div:nth-child(1) .big{color:#ff9a4d}.tips .list div:nth-child(2) .big{color:#19b6d8}.tips .list div:nth-child(3) .big{color:#2fa56a}.tips .list div:nth-child(4) .big{color:#ff6fa8}
+.tips .list .big{font-family:"Zen Maru Gothic",sans-serif;font-size:40px;font-weight:900;color:var(--m3);line-height:1}
+
+footer{background:var(--deep);color:#d3e4f6;font-size:14px}
+footer a{color:#fff}
+.credit{flex-basis:100%;font-size:13px;color:#bcd2ea}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 L12 10 L17 17 L21 12 L30 26Z" fill="#8cc4f0"/><path d="M12 10 L15 14.8 L12 14 L9.4 14.2Z" fill="#fff"/><circle cx="24" cy="7" r="3.2" fill="#f2bd3e"/></svg>自然旅プランナー</a>
+    <nav class="scroll" aria-label="ページ内">
+      <a href="#planner">プランを探す</a>
+      <a href="#results">提案</a>
+      <a href="#calendar">季節カレンダー</a>
+      <a href="#tips">旅のヒント</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <span role="img" aria-label="上高地・大正池と穂高連峰の写真"></span>
+  <svg class="hwalk" viewBox="515 75 270 165" aria-hidden="true">
+      <ellipse cx="560" cy="234" rx="34" ry="5" fill="#000" opacity=".15"/>
+      <ellipse cx="650" cy="232" rx="30" ry="5" fill="#000" opacity=".15"/>
+      <ellipse cx="736" cy="232" rx="22" ry="4" fill="#000" opacity=".15"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <!-- hiker with backpack -->
+        <g transform="translate(560,128)">
+          <path d="M-2 60 L-18 104 M2 60 L16 104" stroke="#2c3e57" stroke-width="10" fill="none"/>
+          <path d="M-22 104 h10 M12 104 h10" stroke="#5b3a22" stroke-width="8"/>
+          <rect x="-26" y="6" width="16" height="38" rx="6" fill="#c4672b"/>
+          <rect x="-13" y="0" width="28" height="62" rx="12" fill="var(--deep)"/>
+          <path d="M8 12 Q22 30 30 46" stroke="var(--deep)" stroke-width="9" fill="none"/>
+          <path d="M-6 12 Q-20 30 -24 48" stroke="#163a63" stroke-width="9" fill="none"/>
+          <circle cx="2" cy="-14" r="14" fill="#f1c9a5"/>
+          <path d="M-16 -18 Q2 -42 20 -18Z" fill="var(--acc)"/><path d="M-20 -17 h44" stroke="var(--acc)" stroke-width="4"/>
+          <line x1="30" y1="46" x2="40" y2="106" stroke="#7a5230" stroke-width="4"/>
+        </g>
+        <!-- walker with scarf -->
+        <g transform="translate(650,140)">
+          <path d="M-2 50 L-14 92 M2 50 L14 92" stroke="#3d4a5e" stroke-width="9" fill="none"/>
+          <path d="M-18 92 h9 M10 92 h10" stroke="#2a2a2a" stroke-width="7"/>
+          <path d="M-12 4 Q0 -4 12 4 L16 54 Q0 60 -16 54Z" fill="#e2e9f3"/>
+          <path d="M-10 4 Q0 12 10 4 L8 26" stroke="#d84a4a" stroke-width="6" fill="none"/>
+          <path d="M-8 12 Q-18 28 -20 42" stroke="#c9d4e2" stroke-width="8" fill="none"/>
+          <path d="M8 12 Q18 30 26 40" stroke="#c9d4e2" stroke-width="8" fill="none"/>
+          <circle cx="0" cy="-12" r="13" fill="#e8bb92"/>
+          <path d="M-13 -12 Q-12 -30 2 -27 Q14 -26 13 -12 Q8 -20 -2 -20 Q-8 -18 -13 -12Z" fill="#3b2a20"/>
+          <path d="M-13 -12 Q-16 2 -10 6" stroke="#3b2a20" stroke-width="6" fill="none"/>
+        </g>
+        <!-- dog -->
+        <g transform="translate(736,200)">
+          <path d="M-14 12 L-18 30 M-6 12 L-4 30 M10 12 L8 30 M18 12 L22 30" stroke="#8a5a32" stroke-width="5" fill="none"/>
+          <ellipse cx="2" cy="8" rx="24" ry="11" fill="#b5773f"/>
+          <path d="M-22 4 Q-34 -6 -30 -14" stroke="#b5773f" stroke-width="5" fill="none"/>
+          <circle cx="26" cy="-4" r="10" fill="#b5773f"/>
+          <path d="M22 -12 Q18 0 24 2" fill="#7a4a24"/><ellipse cx="20" cy="-6" rx="4" ry="8" fill="#7a4a24"/>
+          <circle cx="35" cy="-2" r="2.5" fill="#222"/>
+        </g>
+        <path d="M676 172 Q706 178 730 196" stroke="#d84a4a" stroke-width="2" fill="none"/>
+      </g>
+    </svg>
+  <div class="copy"><div>
+    <h1>深呼吸しに行く、日本の自然旅。</h1>
+    <p>季節と好きな景色を選ぶだけ。森・山・海・湖から、あなたに合う行き先と日ごとの旅程を提案します。</p>
+  </div></div>
+</section>
+
+<section class="planner band" id="planner" aria-label="条件を選ぶ">
+  <div class="wrap">
+    <form class="form" id="f">
+      <fieldset><legend>いつ行く？</legend><div class="chips" id="season"></div></fieldset>
+      <fieldset><legend>見たい自然（いくつでも）</legend><div class="chips" id="type"></div></fieldset>
+      <fieldset><legend>エリア</legend><div class="chips" id="region"></div></fieldset>
+      <fieldset><legend>日数</legend><div class="chips" id="nights"></div></fieldset>
+      <fieldset><legend>歩く量</legend><div class="chips" id="pace"></div></fieldset>
+    </form>
+    <p class="hint">選ぶとすぐ下の提案が入れ替わります。</p>
+  </div>
+</section>
+
+<section class="results band" id="results" aria-live="polite">
+  <div class="wrap">
+    <div class="rhead"><h2 id="rtitle">あなたへのおすすめ</h2><p id="rsub"></p></div>
+    <div class="cards" id="cards"></div>
+    <div class="others" id="others"></div>
+  </div>
+</section>
+
+<section class="cal band" id="calendar">
+  <div class="wrap">
+    <h2>行き先ごとのベストシーズン</h2>
+    <p class="lead">色のついたマスが見ごろの月です（春はピンク、夏は水色、秋はオレンジ、冬は青）。黄色の枠が今月です。道路や施設の開通期間は年によって変わるため、出発前に各地の公式情報を確かめてください。</p>
+    <div class="scroll"><div class="grid" id="grid"></div></div>
+  </div>
+</section>
+
+<section class="tips band" id="tips">
+  <div class="wrap">
+    <svg class="walk" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="森の小道を散歩する二人と犬のイラスト">
+      <defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+      <rect width="1200" height="260" fill="url(#wsky)"/>
+      <circle cx="980" cy="70" r="34" fill="var(--sun)"/>
+      <path d="M0 170 C160 120 300 140 440 128 C600 114 720 150 880 132 C1020 118 1120 130 1200 120 L1200 260 L0 260Z" fill="var(--m1)"/>
+      <path d="M0 200 C200 176 420 190 640 180 C860 170 1020 192 1200 178 L1200 260 L0 260Z" fill="var(--m2)"/>
+      <g fill="var(--m4)">
+        <path d="M70 206 l26-96 26 96z"/><path d="M120 204 l20-70 20 70z"/><path d="M160 208 l30-112 30 112z"/>
+        <path d="M1010 200 l24-88 24 88z"/><path d="M1060 204 l30-110 30 110z"/><path d="M1110 200 l20-72 20 72z"/>
+      </g>
+      <g><rect x="292" y="150" width="8" height="52" fill="var(--m4)"/><circle cx="296" cy="140" r="30" fill="light-dark(#3f8a5e,#2c5a44)"/><circle cx="284" cy="150" r="20" fill="var(--m4)" opacity=".35"/>
+         <rect x="862" y="146" width="8" height="54" fill="var(--m4)"/><circle cx="866" cy="134" r="34" fill="light-dark(#3f8a5e,#2c5a44)"/><circle cx="852" cy="146" r="22" fill="var(--m4)" opacity=".35"/></g>
+      <path d="M0 236 C220 214 420 226 600 220 C800 214 980 230 1200 218 L1200 260 L0 260Z" fill="var(--m4)"/>
+      <path d="M180 260 C360 236 520 228 640 226 C780 224 900 236 1040 260Z" fill="light-dark(#e9dcc0,#3a4a63)"/>
+      <ellipse cx="560" cy="234" rx="34" ry="5" fill="#000" opacity=".15"/>
+      <ellipse cx="650" cy="232" rx="30" ry="5" fill="#000" opacity=".15"/>
+      <ellipse cx="736" cy="232" rx="22" ry="4" fill="#000" opacity=".15"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <!-- hiker with backpack -->
+        <g transform="translate(560,128)">
+          <path d="M-2 60 L-18 104 M2 60 L16 104" stroke="#2c3e57" stroke-width="10" fill="none"/>
+          <path d="M-22 104 h10 M12 104 h10" stroke="#5b3a22" stroke-width="8"/>
+          <rect x="-26" y="6" width="16" height="38" rx="6" fill="#c4672b"/>
+          <rect x="-13" y="0" width="28" height="62" rx="12" fill="var(--deep)"/>
+          <path d="M8 12 Q22 30 30 46" stroke="var(--deep)" stroke-width="9" fill="none"/>
+          <path d="M-6 12 Q-20 30 -24 48" stroke="#163a63" stroke-width="9" fill="none"/>
+          <circle cx="2" cy="-14" r="14" fill="#f1c9a5"/>
+          <path d="M-16 -18 Q2 -42 20 -18Z" fill="var(--acc)"/><path d="M-20 -17 h44" stroke="var(--acc)" stroke-width="4"/>
+          <line x1="30" y1="46" x2="40" y2="106" stroke="#7a5230" stroke-width="4"/>
+        </g>
+        <!-- walker with scarf -->
+        <g transform="translate(650,140)">
+          <path d="M-2 50 L-14 92 M2 50 L14 92" stroke="#3d4a5e" stroke-width="9" fill="none"/>
+          <path d="M-18 92 h9 M10 92 h10" stroke="#2a2a2a" stroke-width="7"/>
+          <path d="M-12 4 Q0 -4 12 4 L16 54 Q0 60 -16 54Z" fill="#e2e9f3"/>
+          <path d="M-10 4 Q0 12 10 4 L8 26" stroke="#d84a4a" stroke-width="6" fill="none"/>
+          <path d="M-8 12 Q-18 28 -20 42" stroke="#c9d4e2" stroke-width="8" fill="none"/>
+          <path d="M8 12 Q18 30 26 40" stroke="#c9d4e2" stroke-width="8" fill="none"/>
+          <circle cx="0" cy="-12" r="13" fill="#e8bb92"/>
+          <path d="M-13 -12 Q-12 -30 2 -27 Q14 -26 13 -12 Q8 -20 -2 -20 Q-8 -18 -13 -12Z" fill="#3b2a20"/>
+          <path d="M-13 -12 Q-16 2 -10 6" stroke="#3b2a20" stroke-width="6" fill="none"/>
+        </g>
+        <!-- dog -->
+        <g transform="translate(736,200)">
+          <path d="M-14 12 L-18 30 M-6 12 L-4 30 M10 12 L8 30 M18 12 L22 30" stroke="#8a5a32" stroke-width="5" fill="none"/>
+          <ellipse cx="2" cy="8" rx="24" ry="11" fill="#b5773f"/>
+          <path d="M-22 4 Q-34 -6 -30 -14" stroke="#b5773f" stroke-width="5" fill="none"/>
+          <circle cx="26" cy="-4" r="10" fill="#b5773f"/>
+          <path d="M22 -12 Q18 0 24 2" fill="#7a4a24"/><ellipse cx="20" cy="-6" rx="4" ry="8" fill="#7a4a24"/>
+          <circle cx="35" cy="-2" r="2.5" fill="#222"/>
+        </g>
+        <path d="M676 172 Q706 178 730 196" stroke="#d84a4a" stroke-width="2" fill="none"/>
+      </g>
+    </svg>
+    <h2>自然の中を気持ちよく旅するために</h2>
+    <div class="list">
+      <div><p class="big">朝</p><h3>早起きがいちばんの贅沢</h3><p>湖の映り込みや渓流の光は朝がいちばん澄んでいます。人気の遊歩道も朝なら静かに歩けます。</p></div>
+      <div><p class="big">層</p><h3>服は重ねて調整</h3><p>山の上は平地より気温が低く、標高が100m上がるごとにおよそ0.6℃下がります。薄手の防寒着と雨具を一枚ずつ。</p></div>
+      <div><p class="big">案内</p><h3>ガイドツアーを活用</h3><p>縄文杉や西表のカヌーなど、地元ガイドと行くと安全で、見落としがちな植物や生き物の話も聞けます。</p></div>
+      <div><p class="big">残さない</p><h3>来たときより美しく</h3><p>ゴミは持ち帰り、登山道を外れない、野生動物に餌をあげない。次に来る人のための自然です。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>自然旅プランナー — 季節・景色・日数から国内の自然旅を提案します。</p>
+    <p>掲載の時期・所要時間はおおよその目安です。</p>
+    <p class="credit">写真（Wikimedia Commons）：大正池 — 663highland, <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（<a href="https://commons.wikimedia.org/wiki/File:Kamikochi_Taisho-ike02n3200.jpg">原典</a>）／知床五湖 — 663highland, <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（<a href="https://commons.wikimedia.org/wiki/File:140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan02s5.jpg">原典</a>）／白谷雲水峡 — MaedaAkihiko, CC0（<a href="https://commons.wikimedia.org/wiki/File:Yaku-Island_Shiratani-Unsui-Gorge.jpg">原典</a>）／上高地 — lumoplank, CC0（<a href="https://commons.wikimedia.org/wiki/File:Kamikochi_-_Kamikochi6538.jpg">原典</a>）／奥入瀬渓流 — Daderot, CC0（<a href="https://commons.wikimedia.org/wiki/File:Oirase_Mountain_Stream_-_Towada,_Aomori_-_DSC01162.jpg">原典</a>）／熊野古道の石段 — VKaeru, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>（<a href="https://commons.wikimedia.org/wiki/File:Kumano_Kodo_stairs.jpg">原典</a>）。いずれも縮小して掲載。</p>
+  </div>
+</footer>
+
+<script>
+{
+const SEASONS=[["spring","春（3〜5月）",[3,4,5]],["summer","夏（6〜8月）",[6,7,8]],["autumn","秋（9〜11月）",[9,10,11]],["winter","冬（12〜2月）",[12,1,2]]];
+const TYPES=[["mtn","山"],["forest","森"],["sea","海・島"],["water","川・湖"],["flower","花・高原"],["onsen","温泉"]];
+const REGIONS=[["any","どこでも"],["north","北海道・東北"],["east","関東・中部"],["west","近畿・中国・四国"],["south","九州・沖縄"]];
+const NIGHTS=[["1","1泊2日"],["2","2泊3日"],["3","3泊以上"]];
+const PACE=[["easy","ゆったり散策"],["mid","ほどよく歩く"],["hard","しっかり山歩き"]];
+const PACEN={easy:1,mid:2,hard:3};
+
+const P=[
+{n:"屋久島",img:"yakushima",alt:"白谷雲水峡の苔むした森",pref:"鹿児島県",reg:"south",t:["forest","mtn","sea","onsen"],m:[4,5,7,8,10,11],min:2,walk:3,hue:"forest",
+ s:"樹齢数千年の屋久杉と苔むす森。世界自然遺産の島で、太古の森を歩きます。",
+ d:["鹿児島から高速船（約2時間）か飛行機で島へ。夕方は海辺の平内海中温泉（干潮時のみ）へ。","早朝出発で縄文杉トレッキング（往復約10時間、ガイド同行がおすすめ）。","白谷雲水峡の苔の森を散策し、午後の便で島を離れる。"],
+ a:"鹿児島空港・鹿児島港から。トレッキングは登山靴と雨具が必須。"},
+{n:"知床",img:"shiretoko",alt:"知床五湖の一湖と知床連山",pref:"北海道",reg:"north",t:["sea","forest","water","onsen"],m:[2,3,6,7,8,9,10],min:2,walk:2,hue:"sea",
+ s:"森と海がつながる世界自然遺産。ヒグマやイルカ、冬は流氷に出会えます。",
+ d:["女満別空港からレンタカーでウトロへ。オシンコシンの滝に寄り、夜はウトロ温泉。","知床五湖を高架木道で散策し、午後は観光船で知床半島の断崖を海から眺める。","知床峠を越えて羅臼へ。海岸線をドライブして空港へ戻る。"],
+ a:"女満別空港・中標津空港から車で約2時間。知床五湖の地上遊歩道は時期によりレクチャーやガイド同行が必要。冬（2〜3月）は流氷ウォークに切り替え。"},
+{n:"上高地",img:"kamikochi",alt:"上高地の梓川と穂高連峰",pref:"長野県",reg:"east",t:["mtn","water","forest","onsen"],m:[5,6,7,8,9,10],min:1,walk:1,hue:"mtn",
+ s:"穂高連峰と梓川の清流。標高約1,500mの平らな遊歩道で、北アルプスを間近に。",
+ d:["バスで上高地へ。大正池から河童橋まで、梓川沿いを約1時間の散策。夜は山あいの宿へ。","朝もやの河童橋から明神池へ往復（約2時間）。昼過ぎにバスで下山し、平湯や白骨の温泉へ。","乗鞍高原の一の瀬園地をのんびり歩いて帰路へ。"],
+ a:"マイカー規制あり。沢渡・平湯からバスかタクシーで。開山期間はおおむね4月下旬〜11月中旬。"},
+{n:"奥入瀬渓流・十和田湖",img:"oirase",alt:"奥入瀬渓流の清流と森",pref:"青森県",reg:"north",t:["water","forest","onsen"],m:[5,6,7,10],min:1,walk:2,hue:"water",
+ s:"約14kmにわたって滝と清流が続く渓流。新緑と10月下旬の紅葉は格別です。",
+ d:["八戸・青森から路線バスで焼山へ。石ヶ戸から雲井の滝まで、渓流沿いを歩く。","銚子大滝を経て十和田湖・子ノ口へ。遊覧船で湖を渡り、休屋の乙女の像へ。","酸ヶ湯温泉や八甲田ロープウェーに寄り道して青森へ。"],
+ a:"新青森駅・八戸駅からバス。渓流沿いは平坦だが歩道の距離が長いので、区間を選んでバスと組み合わせると楽。"},
+{n:"西表島",pref:"沖縄県",reg:"south",t:["sea","forest","water"],m:[4,5,6,7,8,9,10],min:2,walk:2,hue:"sea",
+ s:"島の大部分が亜熱帯の森。マングローブの川をカヌーでさかのぼり、滝を目指します。",
+ d:["石垣島から高速船で約40〜50分。午後は星砂の浜でシュノーケル。","カヌーとトレッキングでピナイサーラの滝へ（ガイドツアーで約1日）。","水牛車で由布島へ渡り、午後の船で石垣島へ。"],
+ a:"新石垣空港から石垣港へ移動し高速船。台風シーズン（8〜10月）は欠航に注意。"},
+{n:"尾瀬",pref:"群馬県・福島県",reg:"east",t:["flower","water","mtn"],m:[5,6,7,9,10],min:1,walk:2,hue:"flower",
+ s:"本州最大級の高層湿原。6月の水芭蕉、7月のニッコウキスゲ、秋は草紅葉の金色。",
+ d:["鳩待峠から木道を歩いて尾瀬ヶ原の山小屋へ（約1時間）。夕方の燧ヶ岳を眺める。","早朝の朝もやの湿原を歩き、竜宮・見晴まで往復して鳩待峠へ戻る。","片品村の温泉で疲れをとって帰路へ。"],
+ a:"戸倉からシャトルバスで鳩待峠へ。山小屋は要予約。水芭蕉は例年5月下旬〜6月上旬。"},
+{n:"阿蘇",pref:"熊本県",reg:"south",t:["mtn","flower","onsen"],m:[4,5,6,9,10,11],min:1,walk:1,hue:"flower",
+ s:"世界有数のカルデラと、どこまでも続く草原。牛馬が草を食む雄大な景色。",
+ d:["熊本空港から車で大観峰へ。カルデラと外輪山を一望し、草千里ヶ浜を散歩。","阿蘇の湧水群をめぐり、黒川温泉で湯めぐり手形を使って露天風呂へ。","やまなみハイウェイで久住高原をドライブして帰路へ。"],
+ a:"熊本空港から車で約1時間。中岳火口は火山活動により立入規制されることがある。"},
+{n:"美瑛・富良野",pref:"北海道",reg:"north",t:["flower","water","mtn"],m:[1,2,6,7,8],min:1,walk:1,hue:"flower",
+ s:"丘に広がる花畑と、透き通る青い池。冬は一面の雪原と樹氷の世界。",
+ d:["旭川空港から美瑛へ。白金青い池と白ひげの滝を見て、丘のパッチワークをドライブ。","ファーム富田などのラベンダー畑（見ごろ7月）を歩き、夕方は十勝岳温泉へ。","四季彩の丘に寄って空港へ。冬は青い池のライトアップと雪原散策に。"],
+ a:"旭川空港から車で約20分。広いのでレンタカーが便利。冬は雪道運転に注意。"},
+{n:"小笠原・父島",pref:"東京都",reg:"east",t:["sea","forest"],m:[2,3,4,6,7,8,9],min:5,walk:2,hue:"sea",
+ s:"本土から船で約24時間の海洋島。ボニンブルーの海とザトウクジラ、固有の森。",
+ d:["竹芝桟橋からおがさわら丸で出港（船中泊）。","父島に到着。宮之浜でシュノーケルし、夕日の名所ウェザーステーションへ。","ホエールウォッチング（2〜4月頃）やドルフィンスイムのツアーへ。","南島上陸ツアーで扇池の白い砂浜へ。夜は星空観察。","午後の船で父島を出港（船中泊）、翌日竹芝へ。"],
+ a:"東京・竹芝から船のみ（飛行機なし）。出港は週1便程度のため、日程は最低5泊6日。"},
+{n:"熊野古道",img:"kumano",alt:"杉木立の中に続く熊野古道の苔むした石段",pref:"和歌山県",reg:"west",t:["forest","mtn","onsen"],m:[3,4,5,10,11,12],min:1,walk:3,hue:"forest",
+ s:"千年続く祈りの道。苔むした石畳と杉木立を歩き、熊野本宮大社へ。",
+ d:["紀伊田辺からバスで滝尻王子へ。中辺路を歩き始め、近露の宿に泊まる。","発心門王子から熊野本宮大社まで約7km歩き、大斎原の大鳥居へ。夜は湯の峰温泉のつぼ湯。","川湯温泉（冬は川を掘った仙人風呂）に寄り、熊野川の川舟で速玉大社へ。"],
+ a:"JR紀伊田辺駅・南紀白浜空港からバス。荷物配送サービスを使うと身軽に歩ける。"},
+{n:"立山黒部アルペンルート",pref:"富山県・長野県",reg:"east",t:["mtn","water","flower"],m:[4,5,6,7,8,9,10],min:1,walk:1,hue:"mtn",
+ s:"ケーブルカーやバスを乗り継ぎ、標高約2,450mの室堂へ。春は雪の大谷、夏は高山植物。",
+ d:["富山側の立山駅から室堂へ。みくりが池を一周し、春は高さ十数mの雪の壁「雪の大谷」を歩く。","室堂の山荘で朝焼けを見たあと、トロリーバスとロープウェイで黒部ダムへ。","扇沢から信濃大町へ抜け、仁科三湖をめぐって帰路へ。"],
+ a:"全線開通はおおむね4月中旬〜11月末。雪の大谷は4月中旬〜6月頃。夏でも室堂は肌寒い。"},
+{n:"蔵王",pref:"山形県・宮城県",reg:"north",t:["mtn","onsen","water"],m:[1,2,6,7,8,9,10],min:1,walk:1,hue:"mtn",
+ s:"冬は木々が雪と氷に包まれる樹氷原、夏はエメラルド色の火口湖・御釜。",
+ d:["山形駅からバスで蔵王温泉へ。強酸性の硫黄泉にゆっくり浸かる。","冬はロープウェイで地蔵山頂駅へ上がり樹氷を見る（1〜2月）。夏は蔵王エコーラインで御釜へ。","蔵王温泉大露天風呂（冬季休業）や遠刈田温泉に寄って帰路へ。"],
+ a:"山形駅から蔵王温泉までバスで約40分。御釜へのエコーラインは冬期閉鎖。"},
+{n:"四万十川",pref:"高知県",reg:"west",t:["water","forest"],m:[4,5,6,7,8,9,10],min:1,walk:1,hue:"water",
+ s:"「日本最後の清流」と呼ばれる川。欄干のない沈下橋とカヌーでのんびり川下り。",
+ d:["高知から中村へ。佐田沈下橋を渡り、屋形船で川の上の昼ごはん。","カヌーで半日川下り。川原でひと休みしながら、岩間沈下橋の眺めを楽しむ。","足摺岬まで足を延ばし、黒潮の海を見て帰路へ。"],
+ a:"高知龍馬空港・高知駅から中村まで特急で約1時間40分。現地はレンタカーかレンタサイクル。"},
+];
+
+const $=id=>document.getElementById(id);
+const chips=(id,arr,type,name,checked)=>{$(id).innerHTML=arr.map(([v,l])=>`<label><input type="${type}" id="${name}-${v}" name="${name}" value="${v}"${checked.includes(v)?" checked":""}><span>${l}</span></label>`).join("")};
+const now=new Date().getMonth()+1;
+const curSeason=SEASONS.find(s=>s[2].includes(now))[0];
+chips("season",SEASONS,"radio","season",[curSeason]);
+chips("type",TYPES,"checkbox","type",["forest","onsen"]);
+chips("region",REGIONS,"radio","region",["any"]);
+chips("nights",NIGHTS,"radio","nights",["2"]);
+chips("pace",PACE,"radio","pace",["mid"]);
+
+const val=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value;
+const vals=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(e=>e.value);
+const lab=(arr,v)=>(arr.find(a=>a[0]===v)||[,""])[1];
+
+const COL={forest:["#2f6f57","#184a39","#7fb79a"],sea:["#3f8fae","#1d5f7a","#bfe6ef"],mtn:["#6f9f8e","#2f6f57","#ffffff"],water:["#4fa3b8","#2f6f57","#d9f0e6"],flower:["#8fbf6a","#5c8f45","#d98cc0"]};
+const art=(h,i)=>{const [a,b,c]=COL[h];const x=40+(i*67)%160;
+ if(h==="sea")return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--sky1)"/><circle cx="${300-x/3}" cy="40" r="20" fill="var(--sun)"/><path d="M${x} 100 C${x+40} 60 ${x+90} 58 ${x+130} 100Z" fill="${b}"/><rect y="98" width="400" height="52" fill="${a}"/><path d="M0 112 C60 106 120 118 200 110 C280 104 340 116 400 110 L400 116 C340 122 280 110 200 116 C120 124 60 112 0 118Z" fill="${c}" opacity=".7"/></svg>`;
+ if(h==="flower")return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--sky1)"/><path d="M0 90 C100 60 220 70 400 80 L400 150 L0 150Z" fill="${a}"/><path d="M0 115 C120 95 260 105 400 100 L400 150 L0 150Z" fill="${b}"/>${[0,1,2,3,4,5].map(k=>`<path d="M${-20+k*80} 150 C${20+k*80} 118 ${60+k*80} 112 ${110+k*80} 120 L${70+k*80} 150Z" fill="${c}" opacity=".85"/>`).join("")}</svg>`;
+ if(h==="water")return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--sky1)"/><path d="M0 40 L0 150 L400 150 L400 40 C340 60 300 30 260 50 C220 70 170 30 130 50 C80 70 40 30 0 40Z" fill="${b}"/><path d="M${x+60} 150 C${x+80} 120 ${x+140} 110 ${x+150} 70 C${x+170} 110 ${x+220} 120 ${x+250} 150Z" fill="${a}"/><path d="M${x+100} 150 C${x+120} 125 ${x+140} 115 ${x+150} 90 C${x+160} 115 ${x+180} 125 ${x+200} 150Z" fill="${c}"/></svg>`;
+ if(h==="mtn")return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--sky1)"/><path d="M${x-60} 150 L${x+90} 30 C${x+96} 25 ${x+104} 25 ${x+110} 30 L${x+260} 150Z" fill="${a}"/><path d="M${x+66} 50 L${x+90} 30 C${x+96} 25 ${x+104} 25 ${x+110} 30 L${x+134} 50 C${x+120} 56 ${x+110} 48 ${x+100} 56 C${x+90} 48 ${x+80} 56 ${x+66} 50Z" fill="${c}"/><path d="M0 130 C100 116 300 124 400 114 L400 150 L0 150Z" fill="${b}"/></svg>`;
+ return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="var(--sky1)"/><path d="M0 100 C100 80 300 90 400 76 L400 150 L0 150Z" fill="${a}"/>${[0,1,2,3,4,5,6,7].map(k=>{const px=k*55+(i*13)%30,hh=60+((k*37+i*11)%40);return `<path d="M${px} 150 l24 -${hh} l24 ${hh}z" fill="${k%2?b:c}"/>`}).join("")}</svg>`;
+};
+
+function score(p,c){
+ let s=0,why=[];
+ const months=SEASONS.find(x=>x[0]===c.season)[2];
+ const sm=months.filter(m=>p.m.includes(m)).length;
+ if(sm){s+=2+sm*1.5;why.push(["season",lab(SEASONS,c.season).slice(0,1)+"が見ごろ"])}
+ const tm=c.type.filter(t=>p.t.includes(t));
+ s+=tm.length*3;tm.forEach(t=>why.push([t,lab(TYPES,t)]));
+ if(c.region!=="any"){if(p.reg===c.region){s+=3}else s-=6}
+ const pd=Math.abs(PACEN[c.pace]-p.walk);s+=pd===0?2:pd===1?0:-2;
+ const n=+c.nights;let short=0;
+ if(p.min>n&&!(n===3&&p.min<=5)){short=p.min-n;s-=3+short}
+ if(n===3&&p.min===5)s-=1;
+ return {p,s,why,short,sm};
+}
+
+function render(){
+ const c={season:val("season"),type:vals("type"),region:val("region"),nights:val("nights"),pace:val("pace")};
+ const list=P.map((p,i)=>({...score(p,c),i})).sort((a,b)=>b.s-a.s);
+ const top=list.slice(0,3);
+ const n=+c.nights;
+ $("rsub").textContent=`${lab(SEASONS,c.season)}・${c.type.length?c.type.map(t=>lab(TYPES,t)).join("・"):"景色はおまかせ"}・${lab(NIGHTS,c.nights)}・${lab(PACE,c.pace)}`;
+ $("cards").innerHTML=top.map((x,k)=>{
+  const p=x.p,days=n>=3||p.min>2?p.d:p.d.slice(0,n+1);
+  const dl=p.min>=5?["1日目","2日目","3〜4日目","5日目","6日目"]:days.map((_,j)=>`${j+1}日目`);
+  return `<article class="card">${p.img?`<img class="art" src="img/${p.img}.jpg" alt="${p.alt}" loading="lazy">`:art(p.hue,x.i)}<div class="body">
+   <p class="rank">${k===0?"いちばんのおすすめ":"おすすめ "+(k+1)}</p>
+   <div><h3>${p.n}</h3><p class="pref">${p.pref}・目安 ${p.min}泊〜</p></div>
+   <p class="why">${p.s}</p>
+   <div class="meta">${x.why.map(([k,w])=>`<span class="match t-${k}">${w}</span>`).join("")}${p.t.filter(t=>!c.type.includes(t)).map(t=>`<span>${lab(TYPES,t)}</span>`).join("")}</div>
+   ${x.short?`<p class="warn">この行き先は${p.min}泊以上がおすすめです（あと${x.short}泊）。</p>`:""}
+   ${x.sm?"":`<p class="warn">選んだ季節は見ごろから外れています。</p>`}
+   <ol class="days">${days.map((d,j)=>`<li><b>${dl[j]}</b><span>${d}</span></li>`).join("")}</ol>
+   <p class="access">${p.a}</p>
+  </div></article>`}).join("");
+ const rest=list.slice(3,8);
+ $("others").innerHTML=`<span style="color:var(--soft);font-size:15px">ほかの候補：</span>`+rest.map(x=>`<button type="button" data-i="${x.i}">${x.p.n}</button>`).join("");
+}
+
+function pick(i){
+ const p=P[i];
+ const s=SEASONS.find(x=>x[2].some(m=>p.m.includes(m))&&x[0]===val("season"))||SEASONS.find(x=>x[2].some(m=>p.m.includes(m)));
+ document.getElementById("season-"+s[0]).checked=true;
+ document.querySelectorAll("input[name=type]").forEach(e=>e.checked=p.t.slice(0,2).includes(e.value));
+ document.getElementById("region-"+p.reg).checked=true;
+ const nn=Math.min(3,Math.max(p.min,+val("nights")));
+ document.getElementById("nights-"+nn).checked=true;
+ document.getElementById("pace-"+["","easy","mid","hard"][p.walk]).checked=true;
+ render();$("results").scrollIntoView();
+}
+
+const sc=m=>m>=3&&m<=5?"sp":m<=8&&m>=6?"su":m>=9&&m<=11?"au":"wi";
+$("grid").innerHTML=`<div class="row h"><span></span>${[...Array(12)].map((_,k)=>`<span class="${sc(k+1)}${k+1===now?" now":""}">${k+1}月</span>`).join("")}</div>`+
+ P.map(p=>`<div class="row"><span class="n" title="${p.n}">${p.n}</span>${[...Array(12)].map((_,k)=>`<i class="${p.m.includes(k+1)?"on "+sc(k+1):""}${k+1===now?" now":""}" title="${p.n} ${k+1}月${p.m.includes(k+1)?" 見ごろ":""}"></i>`).join("")}</div>`).join("");
+
+$("f").addEventListener("change",render);
+$("f").addEventListener("submit",e=>e.preventDefault());
+$("others").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(+b.dataset.i)});
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
